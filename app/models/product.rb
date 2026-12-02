@@ -4,8 +4,8 @@ class Product < ApplicationRecord
     MAXIMUM_DESCRIPTION_LENGTH = 10
 
     has_many :line_items
-    after_initialize :set_default_title, if: :new_record?
-    after_validation :set_default_discount_price, on: [ :create, :update ]
+    before_validation :set_default_title, on: [ :create ]
+    before_validation :set_default_discount_price, on: [ :create ]
     before_destroy :ensure_not_referenced_by_any_line_item
 
     validates :title, :description, :image_url, presence: true
@@ -39,10 +39,10 @@ class Product < ApplicationRecord
     end
 
     def set_default_title
-      self.title  = 'abc' if title.blank?
+      self.title ||= 'abc'
     end
 
     def set_default_discount_price
-      self.discount_price = price unless discount_price.present?
+      self.discount_price ||= price
     end
 end

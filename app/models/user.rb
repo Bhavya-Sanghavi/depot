@@ -1,6 +1,8 @@
 require 'uri'
 
 class User < ApplicationRecord
+  ADMIN_EMAIL = 'admin@depot.com'
+
   has_secure_password
   validates :name, presence: true, uniqueness: { allow_nil: true }
   validates :email, presence: true, uniqueness: { allow_nil: true }
@@ -21,18 +23,18 @@ class User < ApplicationRecord
     end
   end
   def send_welcome_email
-    UserMailer.with(user: self).welcome.deliver_now
+    SendWelcomeEmailJob.perform_later(self)
   end
 
   def prevent_admin_delete
-    if email == 'admin@depot.com'
+    if email == ADMIN_EMAIL
       errors.add(:base, 'Cannot delete admin')
       throw :abort
     end
   end
 
   def prevent_admin_update
-    if email == 'admin@depot.com'
+    if email == ADMIN_EMAIL
       errors.add(:base, 'Cannot update admin')
       throw :abort
     end
