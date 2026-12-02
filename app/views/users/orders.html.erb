@@ -2,7 +2,7 @@
 
   <h1 class="text-2xl mb-4">My Orders:</h1>
 
-  <% if @orders.count == 0 %>
+  <% if @total_orders_count == 0 %>
     <p> No orders present. <p>
   <% end %>
 
@@ -27,6 +27,11 @@
 
     </div>
   <% end %>
-  
-  <%= will_paginate @orders %>
+  <% if @orders_page > 1 %>
+    <%= link_to "Previous", users_orders_path(page: @orders_page - 1), class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
+  <% end %>
+
+  <% if @orders_page < @total_orders_pages %>
+    <%= link_to "Next", users_orders_path(page: @orders_page + 1), class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
+  <% end %>
 </div>
