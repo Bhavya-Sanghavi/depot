@@ -5,8 +5,8 @@ class Product < ApplicationRecord
 
     has_many :line_items, dependent: :restrict_with_error
     has_many :carts, through: :line_items
-    after_initialize :set_default_title, if: :new_record?
-    after_validation :set_default_discount_price, on: [ :create, :update ]
+    before_validation :set_default_title, on: [ :create ]
+    before_validation :set_default_discount_price, on: [ :create ]
 
     validates :title, :description, presence: true
     validates :title, uniqueness: true
@@ -42,11 +42,11 @@ class Product < ApplicationRecord
     end
 
     def set_default_title
-      self.title  = 'abc' if title.blank?
+      self.title ||= 'abc'
     end
 
     def set_default_discount_price
-      self.discount_price = price unless discount_price.present?
+      self.discount_price ||= price
     end
 
     def update_category_product_counts
