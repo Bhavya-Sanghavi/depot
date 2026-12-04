@@ -59,20 +59,6 @@ class UsersController < ApplicationController
     end
   end
 
-  def orders
-    @total_orders_count = current_user.orders.count
-    @total_orders_pages = (@total_orders_count.to_f / ORDERS_PER_PAGE).ceil
-    @orders_page = [ params.fetch(:page, 1).to_i, 1 ].max
-    @orders = current_user.orders.includes(line_items: :product).order(created_at: :desc).limit(ORDERS_PER_PAGE).offset((@orders_page - 1) * ORDERS_PER_PAGE)
-  end
-
-  def line_items
-    @total_line_items_count = current_user.line_items.count
-    @total_line_items_pages = (@total_line_items_count.to_f / ITEMS_PER_PAGE).ceil
-    @line_items_page = [ params.fetch(:page, 1).to_i, 1 ].max
-    @line_items = current_user.line_items.includes(:product).order(created_at: :desc).limit(ITEMS_PER_PAGE).offset((@line_items_page - 1) * ITEMS_PER_PAGE)
-  end
-
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_user

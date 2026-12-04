@@ -50,16 +50,11 @@ class ProductsController < ApplicationController
 
   # DELETE /products/1 or /products/1.json
   def destroy
-    if @product.destroy
-      respond_to do |format|
-        format.html { redirect_to products_path, notice: 'Product was successfully destroyed.', status: :see_other }
-        format.json { head :no_content }
-      end
-    else
-      respond_to do |format|
-        format.html { redirect_to products_path, notice: @product.errors.full_messages.to_sentence, status: :see_other }
-        format.json { render json: @product.errors, status: :unprocessable_content }
-      end
+    @product.destroy
+
+    respond_to do |format|
+      format.html { redirect_to products_path, notice: 'Product was successfully destroyed.', status: :see_other }
+      format.json { head :no_content }
     end
   end
 
