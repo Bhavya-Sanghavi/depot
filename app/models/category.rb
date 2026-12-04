@@ -5,9 +5,11 @@ class Category < ApplicationRecord
   has_many :sub_category_products, through: :sub_categories, source: :products
 
   validates :name, presence: true
-  validates :name, uniqueness: true, allow_blank: true, if: -> { parent_id.nil? }
-  validates :name, uniqueness: { scope: :parent_id }, if: -> { name.present? && parent_id.present? }
+  validates :name, uniqueness: true, allow_blank: true, unless: :parent_id?
+  validates :name, uniqueness: { scope: :parent_id }, allow_blank: true, if: :parent_id?
   validate :subcategory_cant_have_child_category
+  validate :category_with_subcategories_cant_be_subcategory
+  validate :cannot_be_its_own_parent
 
   before_destroy :prevent_destroy_if_subcategories_have_products
 
@@ -22,9 +24,21 @@ class Category < ApplicationRecord
   private
 
   def subcategory_cant_have_child_category
-    return unless parent&.parent_id.present?
+    return unless parent&.parent_id?
 
-    errors.add(:parent, 'cannot be a subcategory')
+    errors.add(:parent, 'cannot have subcategories ')
+  end
+
+  def category_with_subcategories_cant_be_subcategory
+    return unless parent_id? && sub_categories.exists?
+
+    errors.add(:parent, 'cannot be assigned to a category with subcategories')
+  end
+
+  def cannot_be_its_own_parent
+    return unless id? && parent_id? && parent_id == id
+
+    errors.add(:parent, 'cannot be the category itself')
   end
 
   def prevent_destroy_if_subcategories_have_products
