@@ -13,6 +13,9 @@ class Category < ApplicationRecord
 
   before_destroy :prevent_destroy_if_subcategories_have_products
 
+  scope :parent_categories, -> { where(parent_id: nil) }
+  scope :child_categories, -> { where.not(parent_id: nil) }
+
   def all_products
     Product.where(category_id: [ id, *sub_category_ids ])
   end
